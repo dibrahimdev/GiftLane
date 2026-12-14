@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
-import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { getAuth, connectAuthEmulator } from "firebase/auth";
+import { initializeFirestore, connectFirestoreEmulator } from "firebase/firestore";
 
 // Retrieve configuration from .env.local
 const firebaseConfig = {
@@ -13,13 +13,27 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
+const local = process.env.REACT_APP_USE_EMULATORS === 'true';
+if (local && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+    throw new Error('Emulators require localhost');
+}
+const app = initializeApp(local ? {
+    projectId: 'demo-giftlane', apiKey: 'demo-key', authDomain: 'localhost', appId: 'demo-app'
+} : firebaseConfig);
 
 // Initialize Authentication
 const auth = getAuth(app);
 
-// Initialize Firestore with long polling
-const db = getFirestore(app);
+// In development, use WebChannel's XHR transport to avoid fetch stream aborts.
+// useFetchStreams is an internal SDK option. Recheck it when upgrading Firebase.
+const db = initializeFirestore(app, process.env.NODE_ENV === 'development'
+    ? { useFetchStreams: false }
+    : {});
+
+if (local) {
+    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+    connectFirestoreEmulator(db, '127.0.0.1', 8080);
+}
 
 // Export Firebase services
 export { auth, db };

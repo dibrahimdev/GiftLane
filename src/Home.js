@@ -1,9 +1,8 @@
 import { useSearchParams } from 'react-router-dom';
-import products from './products';
+import { useShop } from './ShopContext';
 import './Home.css';
 import Product from './Product';
 
-const categories = ['All', ...new Set(products.map(product => product.category))];
 const prices = {
     'Any price': () => true,
     'Under $25': price => price < 25,
@@ -19,6 +18,8 @@ const sorting = {
 };
 
 function Home() {
+    const { products } = useShop();
+    const categories = ['All', ...new Set(products.map(product => product.category))];
     const [params, setParams] = useSearchParams();
     const search = params.get('search')?.trim() || '';
     const category = params.get('category') || 'All';
@@ -74,7 +75,8 @@ function Home() {
                     </select></label>
                     <button onClick={() => setParams({})}>Clear all</button>
                 </div>
-                {!results.length && <p>No matching products. Try another search or clear all filters.</p>}
+                {!products.length && <p>No products are available yet.</p>}
+                {!!products.length && !results.length && <p>No matching products. Try another search or clear all filters.</p>}
             </div>
             <div className="product_grid">
                 {/* Making a product where each one has an id, title, price, rating and image */}

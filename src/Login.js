@@ -1,5 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useAuth, sendVerification } from './AuthContext';
+import { destination } from './ProtectedRoute';
+import { authError, resetNotice } from './authErrors';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import Visibility from '@mui/icons-material/Visibility';
 import VisibilityOff from '@mui/icons-material/VisibilityOff';
 import './Auth.css';
@@ -7,6 +10,7 @@ import { auth } from "./firebase";
 
 import {
     createUserWithEmailAndPassword,
+    signInWithEmailAndPassword, sendPasswordResetEmail,
     updateProfile
 } from "firebase/auth";
 
@@ -55,13 +59,24 @@ function validate(values, registering) {
     return errors;
 }
 
-// Both pages share the layout and field behavior. Each page supplies its own submit notice.
-export function AuthForm({ registering = false, notice }) {
+// Both pages share the layout and field behavior. Firebase handles each submit action separately.
+export function AuthForm({ registering = false }) {
     const [values, setValues] = useState({ fullName: '', email: '', password: '', confirm: '' });
     const [submitted, setSubmitted] = useState(false);
     const [message, setMessage] = useState('');
     const [loading, setLoading] = useState(false);
+    const [resetting, setResetting] = useState(false);
+    const [resetAttempted, setResetAttempted] = useState(false);
+    const { currentUser, syncUser } = useAuth();
+    const { state } = useLocation();
+    const from = destination(state);
     const errors = submitted ? validate(values, registering) : {};
+    if (!submitted && resetAttempted) errors.email = validate(values, false).email;
+    if (currentUser && !loading) {
+        return currentUser.emailVerified
+            ? <Navigate to={from} replace />
+            : <Navigate to="/verify-email" replace state={{ from, notice: registering ? message : '' }} />;
+    }
     const action = registering ? 'Create account' : 'Sign in';
 
     function change(event) {
@@ -74,88 +89,76 @@ export function AuthForm({ registering = false, notice }) {
         return { name, value: values[name], onChange: change, error: errors[name] };
     }
 
-    
-async function submit(event) {
-    event.preventDefault();
-
-    if (loading) return;
-
-    setSubmitted(true);
-
-    const firstError = Object.keys(
-        validate(values, registering)
-    )[0];
-
-    if (firstError) {
-        event.currentTarget.elements
-            .namedItem(firstError).focus();
-        return;
-    }
-
-    // Login will be implemented separately
-    if (!registering) {
-        setMessage(notice);
-        return;
-    }
-
-    setLoading(true);
-    setMessage('');
-
-    try {
-        const credential =
-            await createUserWithEmailAndPassword(
-                auth,
-                values.email.trim(),
-                values.password
-            );
-
-        // Account creation succeeded
-        try {
-            await updateProfile(credential.user, {
-                displayName: values.fullName.trim()
-            });
-
-            setMessage("Account created successfully!");
-
-        } catch (profileError) {
-            setMessage(
-                "Account created, but your name could not be saved."
-            );
-        }
-
-        // Clear passwords after registration
-        setValues(previous => ({
-            ...previous,
-            password: '',
-            confirm: ''
-        }));
-
+    async function resetPassword(event) {
+        if (loading || resetting) return;
         setSubmitted(false);
+        setResetAttempted(true);
+        setMessage('');
+        if (validate(values, false).email) {
+            event.currentTarget.form.elements.namedItem('email').focus();
+            return;
+        }
+        setResetting(true);
+        try {
+            await sendPasswordResetEmail(auth, values.email.trim());
+            setMessage(resetNotice);
+        } catch (error) {
+            setMessage(authError(error, 'reset'));
+        } finally {
+            setResetting(false);
+        }
+    }
 
-    } catch (error) {
-        console.error("Firebase error code:", error.code);
-    console.error("Firebase error message:", error.message);
-        if (error.code === "auth/email-already-in-use")  {
-            setMessage("Unable to create an account with this email.");
-        } else if (error.code === "auth/weak-password") {
-            setMessage("Please choose a stronger password.");
-        } else if (error.code === "auth/network-request-failed") {
-            setMessage("Network error. Please try again.");
-        } else {
-            setMessage("Registration failed. Please try again.");
+    async function submit(event) {
+        event.preventDefault();
+        if (loading || resetting) return;
+        setSubmitted(true);
+        setMessage('');
+        const firstError = Object.keys(validate(values, registering))[0];
+        if (firstError) {
+            event.currentTarget.elements.namedItem(firstError).focus();
+            return;
         }
 
-    } finally {
-        setLoading(false);
-    }
-}
+        setLoading(true);
+        try {
+            // Login is handled separately from account creation.
+            if (!registering) {
+                await signInWithEmailAndPassword(auth, values.email.trim(), values.password);
+                return;
+            }
 
+            const { user } = await createUserWithEmailAndPassword(auth, values.email.trim(), values.password);
+            // Account creation succeeded
+            const notices = [];
+            try {
+                await updateProfile(user, { displayName: values.fullName.trim() });
+                syncUser(user);
+            } catch {
+                notices.push('Account created, but your name could not be saved.');
+            }
+            try {
+                await sendVerification(user);
+                notices.push('Verification email sent. Check your inbox.');
+            } catch (error) {
+                notices.push('Account created, but the verification email could not be sent. ' + authError(error));
+            }
+            setMessage(notices.join(' '));
+            // Clear passwords after registration
+            setValues(previous => ({ ...previous, password: '', confirm: '' }));
+            setSubmitted(false);
+        } catch (error) {
+            setMessage(authError(error, registering ? 'register' : 'login'));
+        } finally {
+            setLoading(false);
+        }
+    }
 
     return (
         <main className="auth">
             <div className="auth_container">
                 <Link to="/" className="auth_logo">
-                    <img src="/amazon_logo.jpg" alt="Amazon home" />
+                    <img src="/giftlane.svg" alt="Giftlane home" />
                 </Link>
                 <section className="auth_card">
                     <h1>{registering ? action : 'Welcome back'}</h1>
@@ -169,25 +172,27 @@ async function submit(event) {
                         {registering ? (
                             <Field {...field('confirm')} label="Confirm password" type="password" autoComplete="new-password" />
                         ) : (
-                            <button type="button" className="auth_forgot" disabled>Forgot password? Coming soon</button>
+                            <button type="button" className="auth_forgot" onClick={resetPassword} disabled={loading || resetting}>
+                                {resetting ? 'Sending…' : 'Forgot password?'}
+                            </button>
                         )}
-                        <button type="submit" className="auth_primary" disabled={loading}>
+                        <button type="submit" className="auth_primary" disabled={loading || resetting}>
                             {loading ? "Please wait..." : action}
                         </button>
                         <div className="auth_message" role="status">
                             {message || (
                                 registering
                                     ? "Create your account to get started."
-                                    : "Sign-in is coming soon."
+                                    : "Enter your email and password to sign in."
                             )}
                         </div>
                     </form>
                     {registering ? (
-                        <p className="auth_footer">Already have an account? <Link to="/login">Sign in</Link></p>
+                        <p className="auth_footer">Already have an account? <Link to="/login" state={{ from }}>Sign in</Link></p>
                     ) : (
                         <>
                             <div className="auth_divider">New here?</div>
-                            <Link className="auth_secondary" to="/register">Create an account</Link>
+                            <Link state={{ from }} className="auth_secondary" to="/register">Create an account</Link>
                         </>
                     )}
                 </section>
@@ -197,5 +202,5 @@ async function submit(event) {
 }
 
 export default function Login() {
-    return <AuthForm notice="Sign-in is unavailable. Authentication is not connected yet." />;
+    return <AuthForm />;
 }

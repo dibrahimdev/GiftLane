@@ -31,3 +31,14 @@ select, button { font-size: inherit; font-family: inherit; }
 :focus-visible { outline: 3px solid #0984c1; outline-offset: 2px; }
 .panel { padding: 24px; background: white; border-radius: 16px; }
 .panel h2 { margin-top: 0; }
+
+.demo_banner, .shop_notice {
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: center;
+    background: #233247;
+    color: #fff;
+}
+.shop_notice { background: #fff4cd; color: #682c00; }
+.app .auth { min-height: calc(100dvh - 35px); }

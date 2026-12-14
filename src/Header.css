@@ -126,7 +126,7 @@
 .header_search button { display: flex; padding: 0; border: none; }
 .saved_link { font-size: 14px; font-weight: bold; white-space: nowrap; }
 @media (max-width: 960px) {
-    .header_nav > a:nth-child(2), .header_nav > a:nth-child(3) { display: none; }
+    .header_nav > a:nth-child(3) { display: none; }
 }
 @media (max-width: 768px) {
     .header { flex-wrap: wrap; padding: 6px 12px 10px; gap: 6px; }
@@ -139,5 +139,47 @@
     .header_option, .header_optionBasket { padding: 3px; }
     .header_logo { width: 72px; }
     .header_optionBasket { gap: 0; }
+}
+
+
+.header_account { position: relative; }
+.header_account span { display: block; }
+.header_account .header_option1 {
+    max-width: 135px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.header_account button {
+    background: transparent;
+    color: white;
+    text-align: left;
+    padding: 0;
+    border: 0;
+}
+.header_account button:hover, .header_account a:hover { text-decoration: underline; }
+.header_account [role=alert] {
+    position: absolute;
+    top: 100%;
+    background: #fff;
+    color: #b42318;
+    padding: 10px;
+}
+.verification_banner { padding: 10px; background: #fff4cd; text-align: center; }
+.verification_banner a { color: #00667a; }
+@media (max-width: 510px) {
+    .header_account .header_option1 { display: block; max-width: 82px; }
+}
+
+
+@media (max-width: 610px) {
+    .header_nav { flex-wrap: wrap; justify-content: space-between; }
+    .header_nav a:nth-child(2) .header_option1 { display: none; }
+    .header_nav a:nth-child(2) .header_option2 { font-size: 0; }
+    .header_nav a:nth-child(2) .header_option2::after { content: "Orders"; font-size: 14px; }
+}
+@media (max-width: 455px) {
+    .header_logo { width: 88px; }
+    .header_nav { width: 100%; order: 2; }
+    .header_search { flex-basis: 48%; }
 }
 

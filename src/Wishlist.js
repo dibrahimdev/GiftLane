@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom';
 import { useShop } from './ShopContext';
 import Product from './Product';
-import products from './products';
+
 
 export default function Wishlist() {
-    const { wishlist } = useShop();
+    const { wishlist, products } = useShop();
     return (
         <main className="shop_page">
             <Link to="/">Continue shopping</Link>
