@@ -1,20 +1,123 @@
 .home{
     /* determine margins needed to centralize it */
-    margin-left: auto;
-    margin-right: auto;
+    margin: 0 auto;
+    max-width: 1440px;
+}
+.hero {
+    position: relative;
+    min-height: clamp(260px, 35vw, 460px); /* clamp(minimum, preferred, maximum) */
+    /* Go behind any picture that comes on it */
+    margin-bottom: -150px;
+    padding: 30px 6% 170px;
 }
 .hero_banner{
+     position: absolute;
+     inset: 0;
      width: 100%;
+     display: block; /* forces an element onto a new line and stretches it to fill the full width of its container*/
     /* creates a gradual fading effect, from fully visible to almosy invisible*/
      mask-image: linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,0));
-     max-width: 100%;
-    /* Go behind any picture that comes on it */
-    z-index: -1; 
-    margin-bottom: -150px;
+     height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+.hero_content {
+    position: relative;
+    z-index: 1;
+    max-width: 500px;
+    color: #131921;
+}
+.hero_content h1 {
+    font-size: clamp(28px, 3.5vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0 0 12px;
+}
+.hero_content p {
+    font-size: clamp(16px, 1.5vw, 22px);
+    margin: 0 0 22px;
+}
+.hero_button {
+    display: inline-block;
+    background-color: #ffd814;
+    color: #131921;
+    padding: 12px 28px;
+    border-radius: 24px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 700;
+    transition: background-color 0.2s ease;
+}
+.hero_button:hover {
+    background-color: #f7ca00;
+}
+.hero_button:focus-visible {
+    outline: 3px solid #131921;
+    outline-offset: 3px;
+}
+#products {
+    scroll-margin-top: 85px;
 }
 .home_row{
-    display: flex;
+    position: relative; /*  keeps an element in its normal layout spot */
     z-index: 1;
-    margin-left: 5px;
-    margin-right: 5px;
+    padding: 0 20px;
+    margin-bottom: 20px;
+}
+
+.filters {
+    background: white;
+    padding: 20px;
+    border-radius: 16px;
+    margin: 16px 0;
+    overflow-wrap: anywhere;
+}
+.filters h2 { margin: 0; }
+.controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+.controls button, select, .secondary {
+    border-radius: 20px;
+    padding: 9px 14px;
+    background: white;
+    border: 1px solid #bac4ca;
+    color: inherit;
+}
+.controls button:hover, .secondary:hover { background: #eaeded; }
+.controls button[aria-pressed=true] { background: #232f3e; color: white; }
+.product_grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+@media (max-width: 1100px) {
+    .product_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+    .product_grid { grid-template-columns: 1fr; }
+}
+@media (min-width: 481px) and (max-width: 768px) {
+    .product_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+    #products { scroll-margin-top: 130px; }
+    .hero {
+        min-height: 280px;
+        margin-bottom: -40px;
+        padding: 30px 20px 60px;
+    }
+    .hero_banner {
+        object-position: right center;
+    }
+    .hero_content {
+        max-width: 320px;
+    }
+    .hero_button {
+        padding: 10px 22px;
+        font-size: 14px;
+    }
 }

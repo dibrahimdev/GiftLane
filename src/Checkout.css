@@ -1,0 +1,20 @@
+.checkout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+}
+.basket_item {
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    gap: 16px;
+    padding: 16px 0;
+}
+.basket_item + .basket_item { border-top: 1px solid #ddd; }
+.basket_item img { width: 100%; height: 110px; object-fit: contain; }
+@media (max-width: 860px) {
+    .checkout { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    .basket_item { grid-template-columns: 1fr; }
+}

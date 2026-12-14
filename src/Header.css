@@ -6,32 +6,45 @@
     position: sticky;
     top: 0;
     z-index: 100;
+
+    min-height: 70px;
+    padding: 0 24px;
+    gap: 20px; /* Creates spacing between flex items*/
 }
 .header_logo{
-    width: 100px;
+    width: 110px;
     object-fit: contain; /*Keeps dimensions of image*/
-    margin: 0 20px; /*top and bottom margin then right and left margin*/
+    margin: 0; /*top and bottom margin then right and left margin*/
 }
 
 .header_nav{
     display: flex;
     justify-content: space-evenly; /*spaces items inside a container equally*/
+    align-items: center;
+    gap: 12px;
 }
 
 .header_option{
     display: flex;
     flex-direction: column; /*up and down not side by side*/
-    margin-left: 10px;
-    margin-right: 10px;
+    padding: 8px;
+    border-radius: 6px;
+    white-space: nowrap; /* prevent texts from breaking into another line */
+    transition: background-color 0.2s ease; /* background fades smoothly over 0.2s  */
+}
+
+.header_option:hover{
+    background-color: #37475a;
 }
 
 .header_option1{
-    font-size: 10px;
+    font-size: 12px;
+    color: #d1d5db;
 }
 
 .header_option2{
-    font-size: 13px;
-    font-weight: 800; /* this is how bold it is */
+    font-size: 14px;
+    font-weight: 700; /* this is how bold it is */
 }
 .header_link{
     color: white;
@@ -40,36 +53,91 @@
 
 .header_search{
     display: flex;
-    flex: 1;/*Use as much space as it can*/
+    flex: 1; /*Use as much space as it can*/
+    min-width: 0;
+    align-items: center;
+    background-color: white;
+    border-radius: 8px;
+    overflow: hidden; /* Clips content extending beyond edges*/
+
+
 }
 
 .header_searchInput{
-    height: 12px;
-    padding: 10px; /* creates inner spaces between the elements' content and its border*/
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+
+    padding: 0 15px; /* creates inner spaces between the elements' content and its border*/
     border: none;
+    outline: none; /* removes default onlines */
     width: 100%;
 }
 
+.header_search:focus-within{ /* styles a container when an element inside it receives focus*/
+    box-shadow: 0 0 0 3px #febd69; /* border of the search bar */
+}
+
 .header_searchIcon{
-    padding: 5px;
-    height: 22px !important; /*Ignore any rules imported from searchIcon and use this*/
-    background-color: #cd9042;
+    padding: 10px;
+    height: 24px !important; /*Ignore any rules imported from searchIcon and use this*/
+    width: 24px !important;
+    box-sizing: content-box;
+    background-color: #febd69;
+    cursor: pointer; /* displays a cursor when hovering */
+    transition: background-color 0.2s ease;
+}
+
+.header_searchIcon:hover{
+    background-color: #f3a847;
 }
 
 .header_optionBasket{
     display: flex;
     align-items: center;
+    gap: 8px;
+    padding: 8px;
+    border-radius: 6px;
 
+}
+
+.header_optionBasket:hover{
+    background-color: #37475a;
 }
 
 .header_basketIcon{
     color: white;
+    font-size: 28px !important;
 }
 
 .header_basketAmount{
     color: white;
-    margin-left: 10px;
-    margin-right: 10px;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
     font-weight: bold;
+}
+
+
+.header_search button { display: flex; padding: 0; border: none; }
+.saved_link { font-size: 14px; font-weight: bold; white-space: nowrap; }
+@media (max-width: 960px) {
+    .header_nav > a:nth-child(2), .header_nav > a:nth-child(3) { display: none; }
+}
+@media (max-width: 768px) {
+    .header { flex-wrap: wrap; padding: 6px 12px 10px; gap: 6px; }
+    .header_nav { margin-left: auto; gap: 6px; }
+    .header_search { order: 1; flex-basis: 100%; }
+    .header_logo { width: 86px; }
+}
+@media (max-width: 410px) {
+    .header_option1 { display: none; }
+    .header_option, .header_optionBasket { padding: 3px; }
+    .header_logo { width: 72px; }
+    .header_optionBasket { gap: 0; }
 }
 
