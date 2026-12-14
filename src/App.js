@@ -1,18 +1,24 @@
 import './App.css';
 import {BrowserRouter as Router, Routes, Route} from "react-router-dom"
 import Header from './Header'
+import Home from './Home'
 
 function App() {
   return (
     <Router>
       <div className="app">
         <Routes>
-          <Route path="/checkout" element={<h1>Checkout</h1>}/> {/*Route determines what page loads*/}
+          <Route path="/checkout" element={
+            <div>
+            <Header />
+            <h1>Checkout</h1>
+            </div>
+            }/> {/*Route determines what page loads*/}
           <Route path="/login" element={<h1>Login</h1>}/>
           <Route path="/" element={
             <div>
               <Header />
-              <h1>Home page</h1>            
+              <Home />           
             </div>
             }/>
           <Route path="*" element={<h1>404 - Page not found</h1>}/> {/*This is for pages that dont have any routes*/}
