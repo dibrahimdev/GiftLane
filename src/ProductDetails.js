@@ -2,13 +2,13 @@ import { Link, useParams } from 'react-router-dom';
 import { useState } from 'react';
 import { Heart, Rating } from './Product';
 import { useShop } from './ShopContext';
-import products, { money } from './products';
+import { money } from './products';
 import './ProductDetails.css';
 
 export default function ProductDetails() {
     const { id } = useParams();
+    const { products, changeQuantity } = useShop();
     const product = products.find(item => item.id === id);
-    const { changeQuantity } = useShop();
     const [quantity, setQuantity] = useState(1);
 
     return (

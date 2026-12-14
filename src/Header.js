@@ -4,6 +4,7 @@ import {Link, useNavigate, useSearchParams} from "react-router-dom"
 import SearchIcon from "@mui/icons-material/Search"
 import ShoppingBasketIcon from '@mui/icons-material/ShoppingBasket';
 
+import { useAuth } from './AuthContext';
 import { useShop } from './ShopContext';
 
 function Search({ initial }) {
@@ -20,23 +21,41 @@ function Search({ initial }) {
         <form className="header_search" role="search" onSubmit={submit}>
             {/*then the search box*/}
             <input type="search" className="header_searchInput" aria-label="Search products"
-                placeholder="Search Amazon" value={search} onChange={event => setSearch(event.target.value)} />
+                placeholder="Search Giftlane" value={search} onChange={event => setSearch(event.target.value)} />
             <button aria-label="Search"><SearchIcon className="header_searchIcon" /></button>
         </form>
     );
 }
 
 function Header() {
+  const { currentUser, logout } = useAuth();
+  const navigate = useNavigate();
+  const [signingOut, setSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState(false);
+
+  async function handleLogout() {
+      setSigningOut(true);
+      setLogoutError(false);
+      try {
+          await logout();
+          navigate('/', { replace: true });
+      } catch {
+          setLogoutError(true);
+          setSigningOut(false);
+      }
+  }
+
   const { wishlist, basketCount } = useShop();
   const [params] = useSearchParams();
   const query = params.get('search') || '';
   return (
+    <>
     <nav className="header">
         {/*Logo on the left so image */}
         <Link to="/">
         <img className="header_logo"
-        src="/amazon_logo.jpg"
-        alt="Amazon Logo"
+        src="/giftlane.svg"
+        alt="Giftlane home"
         />
         </Link>
 
@@ -45,25 +64,39 @@ function Header() {
         {/*then 3 links*/}
         <div className="header_nav">
             {/*1st link*/}
-            <Link to="/login" className="header_link"> {/*This is better than href is because href refreshes the page*/}
-            <div className="header_option">
-                <span className="header_option1">Hello Dami</span>{/*span is used for small texts*/}
-                <span className="header_option2">Sign in</span>
+            <div className="header_option header_account">
+                {/*This is better than href is because href refreshes the page*/}
+                {/*span is used for small texts*/}
+                {currentUser ? (
+                    <>
+                        <Link className="header_link header_option1" to="/account">
+                            Hello, {currentUser.displayName || 'Shopper'}
+                        </Link>
+                        <button className="header_option2" disabled={signingOut} onClick={handleLogout}>
+                            {signingOut ? 'Signing out…' : 'Sign out'}
+                        </button>
+                        {logoutError && <span role="alert">Sign out failed. Try again.</span>}
+                    </>
+                ) : (
+                    <Link to="/login" className="header_link">
+                        <span className="header_option1">Hello, Guest</span>
+                        <span className="header_option2">Sign in</span>
+                    </Link>
+                )}
             </div>
-            </Link>
             {/*2st link*/}
-            <Link to="/" className="header_link"> {/*This is better than href is because href refreshes the page*/}
+            <Link to="/orders" className="header_link"> {/*This is better than href is because href refreshes the page*/}
             <div className="header_option">
-                <span className="header_option1">Return</span>{/*span is used for small texts*/}
+                <span className="header_option1">Returns</span>{/*span is used for small texts*/}
                 <span className="header_option2">& Orders</span>
             </div>
             </Link>
 
             {/*3rd link*/}
-            <Link to="/" className="header_link"> {/*This is better than href is because href refreshes the page*/}
+            <Link to="/account" className="header_link"> {/*This is better than href is because href refreshes the page*/}
             <div className="header_option">
                 <span className="header_option1">Your</span>{/*span is used for small texts*/}
-                <span className="header_option2">Prime</span>
+                <span className="header_option2">Account</span>
             </div>
             </Link>
 
@@ -83,6 +116,10 @@ function Header() {
         </div>
         {/*then the basket icon with number*/}
     </nav>
+    {currentUser && !currentUser.emailVerified && (
+        <div className="verification_banner">Email unverified. <Link to="/verify-email">Verify email</Link></div>
+    )}
+    </>
   )
 }
 

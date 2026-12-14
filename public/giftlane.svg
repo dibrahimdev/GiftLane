@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 48">
+  <g fill="none" stroke="#ffd814" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M5 24h32v18H5zM2 15h38v9H2zM21 15v27"/>
+    <path d="M21 15C-5 17 11-12 21 15c10-27 26 2 0 0Z"/>
+  </g>
+  <text x="47" y="34" fill="#fff" font-family="Arial,sans-serif" font-size="31" font-weight="bold" letter-spacing="-1.3">Giftlane</text>
+</svg>

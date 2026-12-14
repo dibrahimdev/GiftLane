@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validItem(id) {
+      return id.matches('[0-9]{3}') &&
+        request.resource.data.productId == id &&
+        exists(/databases/$(database)/documents/products/$(id));
+    }
+    match /products/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /users/{uid}/basket/{id} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && validItem(id) &&
+        request.resource.data.keys().hasOnly(['productId', 'quantity']) &&
+        request.resource.data.quantity is int &&
+        request.resource.data.quantity >= 1 && request.resource.data.quantity <= 99;
+    }
+    match /users/{uid}/wishlist/{id} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && validItem(id) &&
+        request.resource.data.keys().hasOnly(['productId']);
+    }
+    match /users/{uid}/orders/{id} {
+      allow read: if owner(uid) && request.auth.token.email_verified == true;
+      // Only the trusted order function writes order records.
+      allow write: if false;
+    }
+  }
+}
