@@ -7,9 +7,12 @@ import { ShopProvider } from './ShopContext';
 import Wishlist from './Wishlist';
 import Checkout from './Checkout';
 import ProductDetails from './ProductDetails';
+import Login from './Login';
+import Register from './Register';
 
 function Pages() {
     const { pathname } = useLocation();
+    const isAuthPage = /^\/(login|register)\/*$/i.test(pathname);
     useEffect(() => {
         window.scrollTo({ top: 0, behavior: 'instant' });
     }, [pathname]);
@@ -18,11 +21,12 @@ function Pages() {
 
     return (
         <div className="app">
-            <Header />
+            {!isAuthPage && <Header />}
             {/*We need react router to be able to access localhost.com/checkout, etc... */}
             <Routes>
                 <Route path="/checkout" element={<Checkout />} /> {/*Route determines what page loads*/}
-                <Route path="/login" element={<h1>Login</h1>} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
                 <Route path="/" element={<Home />} />
                 <Route path="/wishlist" element={<Wishlist />} />
                 <Route path="/product/:id" element={<ProductDetails />} />
