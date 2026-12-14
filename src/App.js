@@ -14,6 +14,8 @@ function Pages() {
         window.scrollTo({ top: 0, behavior: 'instant' });
     }, [pathname]);
 
+    
+
     return (
         <div className="app">
             <Header />
